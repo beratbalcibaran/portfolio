@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KELO Robile · Autonomous Navigation · Berat Baran Balcı</title>
+<meta name="description" content="ROS 2 navigation stack for the KELO Robile omnidirectional robot on a Jetson Orin Nano: real robot video, Gazebo-style 3D view, hardware, architecture and a live browser simulator.">
+<meta property="og:image" content="../assets/video/kelo-lab-poster.jpg">
+<meta name="theme-color" content="#0a0b0d">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <a href="../index.html" class="logo">BBB<b>.</b></a>
+  <div class="links" id="links">
+    <a href="#sim" data-i18n="n1">Simulator</a>
+    <a href="#world" data-i18n="n2">3D view</a>
+    <a href="#stack" data-i18n="n3">Stack</a>
+    <a href="#lab" data-i18n="n4">In the lab</a>
+    <a href="../index.html" data-i18n="n5">Portfolio</a>
+  </div>
+  <div class="nav-right">
+    <div class="langsw" role="group" aria-label="Language"><button type="button" class="lang" data-lang="en" aria-pressed="false">EN</button><button type="button" class="lang" data-lang="tr" aria-pressed="false">TR</button></div>
+    <a class="pill solid" href="sim.html" data-i18n="n6">Try it</a>
+    <button class="pill burger" id="burger" aria-label="Menu">☰</button>
+  </div>
+</nav>
+
+<header class="p-hero">
+  <span class="status-chip"><span class="g"></span><span data-i18n="chip">University of Ferrara · Automation &amp; Robotics Lab · 2026</span></span>
+  <h1 data-i18n-html="title">Autonomous navigation for the <span style="color:var(--yellow)">KELO Robile</span></h1>
+  <p class="lead" data-i18n-html="lead">An omnidirectional mobile robot that maps a room, knows where it is, plans its own path, waits for people and stops before it touches anything. I wrote the ROS&nbsp;2 stack that runs in Docker on an <b>NVIDIA Jetson Orin Nano</b>. The robot's own driver stays untouched: the only interface is <code>/cmd_vel</code> and <code>/odom</code>.</p>
+  <div class="cta">
+    <a class="btn y" href="sim.html"><span class="live"></span><span data-i18n="try">Drive it in your browser</span></a>
+    <a class="btn" href="https://github.com/beratbalcibaran/kelo_docker" target="_blank" rel="noopener"><span data-i18n="code">Source on GitHub</span> <span class="arr">↗</span></a>
+  </div>
+  <figure class="frame">
+    <video autoplay muted loop playsinline preload="metadata" poster="../assets/video/kelo-lab-poster.jpg"><source src="../assets/video/kelo-lab.mp4" type="video/mp4"></video>
+    <figcaption><i class="rec"></i><span data-i18n="cap">Real robot, autonomous run in the lab · Nov 2026</span></figcaption>
+  </figure>
+</header>
+
+<section class="section" id="sim">
+  <div class="label"><b>01</b><span data-i18n="l1">Live simulator</span></div>
+  <div class="duo">
+    <a class="shot" href="sim.html"><img src="../assets/img/sim-preview.png" alt="KELO browser simulator" loading="lazy"></a>
+    <div>
+      <h2 data-i18n-html="s_h">Test the robot <span class="thin">yourself.</span></h2>
+      <p class="intro" data-i18n="s_p">The real stack is a 5 GB ROS 2 image, so I rebuilt its behaviour in JavaScript: same room, same 0.85 × 0.53 m footprint, same speed limits, safety zones and status messages. Build a map, send goals, drop obstacles, let a person walk in front of it, cut the LiDAR or pick the robot up and put it somewhere else, then watch it recover.</p>
+      <ul class="ticks">
+        <li data-i18n-html="s1"><b>Gazebo-style 3D world</b> with an RViz inset, a robot camera and an entity inspector.</li>
+        <li data-i18n-html="s2"><b>Particle-filter localization</b>, A* planning on an inflated costmap, collision monitor.</li>
+        <li data-i18n-html="s3"><b>People-aware waiting</b>, routes with stops and fault injection.</li>
+      </ul>
+      <div class="cta" style="margin-top:26px"><a class="btn y" href="sim.html"><span data-i18n="s_b">Open the simulator</span> <span class="arr">→</span></a></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="world" style="padding-top:0">
+  <div class="label"><b>02</b><span data-i18n="l2">Inside the real stack</span></div>
+  <div class="duo rev">
+    <div>
+      <h2 data-i18n-html="w_h">A Gazebo-style 3D view, <span class="thin">served by the robot itself.</span></h2>
+      <p class="intro" data-i18n="w_p">The robot's web view now has a /world page: open it in any browser on the network and you see the live stack in 3D. The robot, LiDAR rays, plan, goal, map, people and the robot's own camera, with the same click-to-goal tools as RViz.</p>
+      <ul class="ticks">
+        <li data-i18n-html="w1"><b>Smooth motion</b>: poses stream at 30 Hz and are interpolated on their ROS timestamps; AMCL corrections glide in instead of making the robot jump.</li>
+        <li data-i18n-html="w2"><b>Works on the robot and in the simulator</b>: walls come from the occupancy map on the robot, the true world from <code>sim_world.yaml</code> in simulation.</li>
+        <li data-i18n-html="w3"><b>Goal, initial pose, Localize, drive with W A S D</b>, insert boxes and cylinders in simulation. Covered by unit tests; the whole test suite passes.</li>
+      </ul>
+    </div>
+    <div class="shot"><img src="../assets/img/world3d.jpg" alt="3D world page of the KELO stack" loading="lazy"></div>
+  </div>
+</section>
+
+<section class="section" id="stack" style="padding-top:0">
+  <div class="label"><b>03</b><span data-i18n="l3">What I built</span></div>
+  <h2 data-i18n-html="b_h">From sensors <span class="thin">to a browser control panel.</span></h2>
+  <div class="grid3" style="margin-top:36px">
+    <div class="panel"><h3 data-i18n="c1_h">Map, localize, navigate</h3><ul class="ticks">
+      <li data-i18n-html="c1_1"><b>Mapping</b> with slam_toolbox plus a camera layer, so tables above the LiDAR plane end up in the map.</li>
+      <li data-i18n-html="c1_2"><b>Localization</b> with AMCL and Marvelmind ultrasonic beacons; it localizes by itself when no pose is given.</li>
+      <li data-i18n-html="c1_3"><b>Navigation</b> with Nav2 and MPPI, routes with stops, give-up after 60&nbsp;s without progress.</li></ul></div>
+    <div class="panel"><h3 data-i18n="c2_h">Safety &amp; supervision</h3><ul class="ticks">
+      <li data-i18n-html="c2_1"><b>Two collision monitors</b> (LiDAR and depth), a velocity gate and a watchdog in front of the wheels.</li>
+      <li data-i18n-html="c2_2"><code>nav_watch</code> says in plain words why the robot is READY, NOT READY or WAITING and refuses goals it cannot do.</li>
+      <li data-i18n-html="c2_3"><code>health_monitor</code> restarts dead nodes; a divergence monitor triggers relocalization.</li></ul></div>
+    <div class="panel"><h3 data-i18n="c3_h">Perception &amp; tooling</h3><ul class="ticks">
+      <li data-i18n-html="c3_1"><b>Depth camera</b>: noise filter, tilt from the floor, people detection with YOLOX on the Jetson GPU.</li>
+      <li data-i18n-html="c3_2"><b>Control panel</b> in the browser, phone view, 3D world, automatic start at boot.</li>
+      <li data-i18n-html="c3_3"><b>Simulator</b>, record &amp; replay, unit tests, commissioning guide in English and Turkish.</li></ul></div>
+  </div>
+  <div class="duo" style="margin-top:16px;align-items:stretch">
+    <div class="panel"><h3 data-i18n="hw_h">Hardware</h3>
+      <dl class="spec">
+        <dt data-i18n="d1">Base</dt><dd data-i18n="d1v">KELO Robile, 4 omnidirectional drives</dd>
+        <dt data-i18n="d2">Computer</dt><dd>NVIDIA Jetson Orin Nano</dd>
+        <dt>LiDAR</dt><dd>Hokuyo URG-04LX</dd>
+        <dt data-i18n="d3">Depth</dt><dd>Intel RealSense D435</dd>
+        <dt data-i18n="d4">Indoor GPS</dt><dd data-i18n="d4v">Marvelmind ultrasonic beacons</dd>
+        <dt data-i18n="d5">Reference</dt><dd data-i18n="d5v">OptiTrack motion capture</dd>
+        <dt>Software</dt><dd>ROS 2 Jazzy · Nav2 · Docker · Python · C++</dd>
+      </dl></div>
+    <div class="panel"><h3 data-i18n="p_h">Velocity command path</h3>
+      <p data-i18n="p_p">Every command passes two independent safety stages before it reaches the wheels.</p>
+      <div class="flow"><span>Nav2 / teleop</span><i>→</i><span>collision monitor</span><i>→</i><span>velocity gate</span><i>→</i><span>/cmd_vel</span><i>→</i><span data-i18n="drv">robot driver</span></div>
+      <p style="margin-top:18px" data-i18n="p_p2">The hardware emergency stop works independently of the software and is in reach during every test.</p></div>
+  </div>
+</section>
+
+<section class="section" id="lab" style="padding-top:0">
+  <div class="label"><b>04</b><span data-i18n="l4">In the lab</span></div>
+  <div class="gallery">
+    <figure class="w t"><img src="../assets/img/control-panel.jpg" alt="KELO control panel" loading="lazy"><figcaption data-i18n="g1">Control panel: map, camera with obstacle overlay, surround view, live log</figcaption></figure>
+    <figure class="t"><img src="../assets/img/kelo-robot.jpg" alt="KELO Robile" loading="lazy"><figcaption data-i18n="g2">KELO Robile with the sensor deck</figcaption></figure>
+    <figure><img src="../assets/img/rviz-map.jpg" alt="SLAM map" loading="lazy"><figcaption data-i18n="g3">First SLAM map of the lab</figcaption></figure>
+    <figure><img src="../assets/img/pointcloud.jpg" alt="Point cloud" loading="lazy"><figcaption data-i18n="g4">RealSense depth point cloud</figcaption></figure>
+    <figure class="w"><img src="../assets/img/kelo-rviz-3d.jpg" alt="Bring-up" loading="lazy"><figcaption data-i18n="g5">Bring-up: robot and RViz side by side</figcaption></figure>
+    <figure class="w"><img src="../assets/img/sensors.jpg" alt="Sensor bench" loading="lazy"><figcaption data-i18n="g6">Sensor bench: Hokuyo LiDAR and RealSense</figcaption></figure>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="label"><b>05</b><span data-i18n="l5">Research &amp; parts</span></div>
+  <div class="duo" style="align-items:stretch">
+    <div class="panel">
+      <span class="badge" data-i18n="r_b">Submitted · IEEE I2MTC 2027</span>
+      <h3 style="margin-top:18px;font-size:24px">Ultrasonic Indoor Positioning on a Mobile Robot: Characterisation and Beacon Map Correction</h3>
+      <p class="muted" style="margin-bottom:14px">A. D'Antona, <b style="color:var(--text)">B. B. Balcı</b>, M. Bonfè</p>
+      <p data-i18n="r_p">Measuring a Marvelmind ultrasonic positioning system on the moving KELO robot against OptiTrack motion capture in two campaigns, and a way to correct logged positions when a beacon height was entered wrong.</p>
+      <div class="cta" style="margin-top:20px"><a class="btn" href="../index.html#pubs"><span data-i18n="r_l">Publications</span> <span class="arr">→</span></a></div>
+    </div>
+    <div class="panel" style="padding:0;overflow:hidden;display:flex;flex-direction:column">
+      <div style="position:relative;height:260px;background:#0c0e11"><div class="mount-view" id="mountView" data-src="../assets/models/lidar-mount.stl"><span class="loading">3D</span></div></div>
+      <div style="padding:22px 26px 26px"><h3 data-i18n="m_h">LiDAR mount, designed and 3D printed</h3><p data-i18n="m_p">Version 7 of the bracket that holds the Hokuyo on the robot. Drag to rotate.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section contact" style="padding-top:0">
+  <h2 data-i18n-html="end_h">Want to see it <em>move?</em></h2>
+  <div class="cta"><a class="btn y" href="sim.html"><span data-i18n="end_1">Open the simulator</span> <span class="arr">→</span></a><a class="btn" href="../index.html" data-i18n="end_2">Back to the portfolio</a></div>
+</section>
+
+<footer class="footer">
+  <span>© 2026 Berat Baran Balcı</span>
+  <div class="fl">
+    <a href="https://github.com/beratbalcibaran" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.2 4 18.2 4.3 18.2 4.3c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/></svg>github.com/beratbalcibaran</a>
+    <a href="https://www.linkedin.com/in/berat-balci/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 20.5h-3.6V15c0-1.4 0-3.1-1.9-3.1s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6h.04a3.8 3.8 0 0 1 3.4-1.9c3.6 0 4.3 2.4 4.3 5.5v6.3ZM5.3 7.4a2.1 2.1 0 1 1 0-4.1 2.1 2.1 0 0 1 0 4.1Zm1.8 13.1H3.6V9h3.5v11.5ZM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 1 .8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7c0-.9-.8-1.7-1.8-1.7Z"/></svg>linkedin.com/in/berat-balci</a>
+    <a href="mailto:beratbalcibaran@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6Zm-2 0-8 5-8-5h16Zm0 12H4V8l8 5 8-5v10Z"/></svg>beratbalcibaran@gmail.com</a>
+    <a href="https://beratbbb.info" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 6h-2.6a14 14 0 0 0-1.3-3.4A8 8 0 0 1 18.9 8ZM12 4.1c.7.9 1.3 2.2 1.6 3.9h-3.2c.3-1.7.9-3 1.6-3.9ZM4.3 14A8 8 0 0 1 4 12a8 8 0 0 1 .3-2h3a19 19 0 0 0 0 4h-3Zm.8 2h2.6c.3 1.3.8 2.5 1.3 3.4A8 8 0 0 1 5.1 16Zm2.6-8H5.1a8 8 0 0 1 3.9-3.4C8.5 5.5 8 6.7 7.7 8ZM12 19.9c-.7-.9-1.3-2.2-1.6-3.9h3.2c-.3 1.7-.9 3-1.6 3.9ZM14 14h-4a16 16 0 0 1 0-4h4a16 16 0 0 1 0 4Zm1 5.4c.5-.9 1-2.1 1.3-3.4h2.6a8 8 0 0 1-3.9 3.4Zm1.7-5.4a19 19 0 0 0 0-4h3a8 8 0 0 1 .3 2 8 8 0 0 1-.3 2h-3Z"/></svg>beratbbb.info</a>
+  </div>
+</footer>
+<div class="lightbox" id="lightbox" hidden><img alt=""></div>
+
+<script>
+window.TR = {
+  n1: 'Simülatör', n2: '3D görünüm', n3: 'Yığın', n4: 'Laboratuvarda', n5: 'Portföy', n6: 'Dene',
+  chip: 'Ferrara Üniversitesi · Otomasyon ve Robotik Laboratuvarı · 2026',
+  title: '<span style="color:var(--yellow)">KELO Robile</span> için otonom navigasyon',
+  lead: 'Odayı haritalayan, nerede olduğunu bilen, yolunu kendisi planlayan, insanları bekleyen ve hiçbir şeye dokunmadan duran, her yöne gidebilen bir mobil robot. <b>NVIDIA Jetson Orin Nano</b> üzerinde Docker içinde çalışan ROS&nbsp;2 yığınını ben yazdım. Robotun kendi sürücüsüne dokunulmadı: tek arayüz <code>/cmd_vel</code> ve <code>/odom</code>.',
+  try: 'Tarayıcında sür', code: 'Kaynak kod GitHub’da', cap: 'Gerçek robot, laboratuvarda otonom sürüş · Kasım 2026',
+  l1: 'Canlı simülatör', s_h: 'Robotu <span class="thin">kendin test et.</span>',
+  s_p: 'Gerçek yığın 5 GB’lık bir ROS 2 imajı; bu yüzden davranışını JavaScript ile yeniden kurdum: aynı oda, aynı 0,85 × 0,53 m robot ölçüsü, aynı hız limitleri, güvenlik bölgeleri ve durum mesajları. Harita çıkar, hedef gönder, engel koy, önüne bir insan çıkar, LiDAR’ı kes ya da robotu kaldırıp başka yere koy; sonra nasıl toparlandığını izle.',
+  s1: 'RViz ek penceresi, robot kamerası ve obje denetçisiyle <b>Gazebo tarzı 3D dünya</b>.', s2: '<b>Parçacık filtresiyle konum belirleme</b>, şişirilmiş maliyet haritasında A* planlama, çarpışma monitörü.', s3: '<b>İnsanları bekleme</b>, duraklı rotalar ve arıza senaryoları.',
+  s_b: 'Simülatörü aç',
+  l2: 'Gerçek yığının içinde', w_h: 'Gazebo tarzı 3D görünüm, <span class="thin">robotun kendisi sunuyor.</span>',
+  w_p: 'Robotun web arayüzünde artık bir /world sayfası var: ağdaki herhangi bir tarayıcıdan açınca çalışan yığını 3D olarak görüyorsun. Robot, LiDAR ışınları, plan, hedef, harita, insanlar ve robotun kendi kamerası; RViz’dekiyle aynı tıkla-git araçlarıyla.',
+  w1: '<b>Akıcı hareket</b>: konumlar saniyede 30 kez gelir ve ROS zaman damgalarına göre ara değerlenir; AMCL düzeltmeleri robotu zıplatmak yerine yumuşakça uygulanır.',
+  w2: '<b>Hem robotta hem simülasyonda çalışır</b>: robotta duvarlar doluluk haritasından, simülasyonda gerçek dünya <code>sim_world.yaml</code>’dan gelir.',
+  w3: '<b>Hedef, başlangıç konumu, Localize, W A S D ile sürüş</b>, simülasyonda kutu ve silindir ekleme. Birim testleriyle kapsandı; testlerin tamamı geçiyor.',
+  l3: 'Neler yaptım', b_h: 'Sensörlerden <span class="thin">tarayıcıdaki kontrol paneline.</span>',
+  c1_h: 'Haritala, konumunu bul, git', c1_1: '<b>Haritalama</b>: slam_toolbox ve kamera katmanı; böylece LiDAR düzleminin üstündeki masalar da haritaya giriyor.', c1_2: '<b>Konum belirleme</b>: AMCL ve Marvelmind ultrasonik işaretçiler; konum verilmezse kendi kendine konum bulur.', c1_3: '<b>Navigasyon</b>: Nav2 ve MPPI, duraklı rotalar, 60&nbsp;sn ilerleme yoksa vazgeçme.',
+  c2_h: 'Güvenlik ve denetim', c2_1: 'Tekerleklerden önce <b>iki çarpışma monitörü</b> (LiDAR ve derinlik), bir hız kapısı ve bir watchdog.', c2_2: '<code>nav_watch</code> robotun neden READY, NOT READY ya da WAITING olduğunu düz cümleyle söyler, yapamayacağı hedefleri reddeder.', c2_3: '<code>health_monitor</code> çöken düğümleri yeniden başlatır; sapma monitörü yeniden konum bulmayı tetikler.',
+  c3_h: 'Algılama ve araçlar', c3_1: '<b>Derinlik kamerası</b>: gürültü filtresi, zeminden eğim ölçümü, Jetson GPU’sunda YOLOX ile insan algılama.', c3_2: 'Tarayıcıda <b>kontrol paneli</b>, telefon görünümü, 3D dünya, açılışta otomatik başlatma.', c3_3: '<b>Simülatör</b>, kayıt ve tekrar oynatma, birim testleri, İngilizce ve Türkçe devreye alma kılavuzu.',
+  hw_h: 'Donanım', d1: 'Taban', d1v: 'KELO Robile, 4 adet her yöne dönen tahrik', d2: 'Bilgisayar', d3: 'Derinlik', d4: 'İç mekân GPS', d4v: 'Marvelmind ultrasonik işaretçiler', d5: 'Referans', d5v: 'OptiTrack hareket yakalama',
+  p_h: 'Hız komutunun yolu', p_p: 'Her komut tekerleklere ulaşmadan önce birbirinden bağımsız iki güvenlik aşamasından geçer.', drv: 'robot sürücüsü', p_p2: 'Donanım acil durdurma butonu yazılımdan bağımsız çalışır ve her testte el altındadır.',
+  l4: 'Laboratuvarda', g1: 'Kontrol paneli: harita, engel işaretli kamera, çevre görünümü, canlı log', g2: 'Sensör katıyla KELO Robile', g3: 'Laboratuvarın ilk SLAM haritası', g4: 'RealSense derinlik nokta bulutu', g5: 'Devreye alma: robot ve RViz yan yana', g6: 'Sensörler: Hokuyo LiDAR ve RealSense',
+  l5: 'Araştırma ve parçalar', r_b: 'Gönderildi · IEEE I2MTC 2027', r_l: 'Yayınlar', r_p: 'Hareket eden KELO robotu üzerinde Marvelmind ultrasonik konumlama sisteminin iki kampanyada OptiTrack hareket yakalamaya karşı ölçülmesi ve bir işaretçi yüksekliği yanlış girildiğinde kayıtlı konumları düzeltmenin bir yolu.',
+  m_h: 'LiDAR tutucu, tasarlayıp 3D yazıcıda bastım', m_p: 'Hokuyo’yu robota tutan parçanın 7. sürümü. Döndürmek için sürükle.',
+  end_h: 'Hareket ettiğini <em>görmek ister misin?</em>', end_1: 'Simülatörü aç', end_2: 'Portföye dön',
+};
+</script>
+<script src="../assets/site.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<script type="module" src="../assets/mount3d.js"></script>
+</body>
+</html>

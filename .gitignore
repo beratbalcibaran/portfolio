@@ -1,0 +1,5 @@
+# macOS leftovers when the folder has lived on an external disk
+._*
+.DS_Store
+.Spotlight-V100
+.fseventsd

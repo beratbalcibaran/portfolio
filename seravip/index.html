@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SERAVIP · Greenhouse sensor dashboard · Berat Baran Balcı</title>
+<meta name="description" content="Live greenhouse sensor dashboard from the SERAVIP project: ESP32 with an NTC thermistor posting over Wi-Fi to a PHP endpoint, stored in MySQL and plotted in the browser.">
+<meta name="theme-color" content="#0a0b0d">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+
+<nav class="nav" aria-label="Main">
+  <a href="../index.html" class="logo">BBB<b>.</b></a>
+  <div class="links" id="links">
+    <a href="#panel" data-i18n="n1">Dashboard</a>
+    <a href="#chain" data-i18n="n2">Signal chain</a>
+    <a href="#code" data-i18n="n3">Interfaces</a>
+    <a href="../index.html" data-i18n="n4">Portfolio</a>
+  </div>
+  <div class="nav-right">
+    <div class="langsw" role="group" aria-label="Language"><button type="button" class="lang" data-lang="en" aria-pressed="false">EN</button><button type="button" class="lang" data-lang="tr" aria-pressed="false">TR</button></div>
+    <a class="pill solid" href="../index.html#work" data-i18n="n5">All projects</a>
+    <button class="pill burger" id="burger" aria-label="Menu">☰</button>
+  </div>
+</nav>
+
+<div class="demo-wrap" id="panel">
+  <div class="label"><b>SERAVIP</b><span data-i18n="l_top">Greenhouse sensor dashboard</span></div>
+  <h2 style="font:700 clamp(30px,4.4vw,52px)/1.05 var(--head);letter-spacing:-.035em;margin:0 0 14px;max-width:820px"
+      data-i18n-html="h_top">From a thermistor in the greenhouse <span class="thin" style="color:var(--muted);font-weight:400">to a chart in the browser.</span></h2>
+  <p style="color:var(--soft);max-width:680px;margin:0 0 26px" data-i18n="p_top">An ESP32 reads the soil and air probes, posts one packet every five seconds over Wi-Fi, a PHP endpoint writes it to MySQL and this page reads it back as JSON. Below is that dashboard, running on a simulated stream so it works without the greenhouse hardware attached.</p>
+
+  <div class="strip">
+    <span class="on"><i></i><span data-i18n="s_on">STREAM ONLINE</span></span>
+    <span><span data-i18n="s_last">last packet</span> <b id="age">0.0 s</b> <span data-i18n="s_ago">ago</span></span>
+    <span><span data-i18n="s_pkt">packets</span> <b id="pkt">0</b></span>
+    <span><span data-i18n="s_per">period</span> <b>5 s</b></span>
+    <span><span data-i18n="s_node">node</span> <b>ESP32 · greenhouse-01</b></span>
+    <span style="color:var(--yellow)" data-i18n="s_demo">simulated stream</span>
+  </div>
+
+  <div class="tiles">
+    <div class="tile t"><div class="k" data-i18n="k_t">Air temperature</div><div class="v" id="v-t">—</div><div class="u">°C</div><div class="meter"><i id="m-t" style="width:0"></i></div></div>
+    <div class="tile h"><div class="k" data-i18n="k_h">Humidity</div><div class="v" id="v-h">—</div><div class="u">% RH</div><div class="meter"><i id="m-h" style="width:0"></i></div></div>
+    <div class="tile n"><div class="k" data-i18n="k_n">Nitrogen</div><div class="v" id="v-n">—</div><div class="u">mg/kg</div><div class="meter"><i id="m-n" style="width:0"></i></div></div>
+    <div class="tile p"><div class="k" data-i18n="k_p">Phosphorus</div><div class="v" id="v-p">—</div><div class="u">mg/kg</div><div class="meter"><i id="m-p" style="width:0"></i></div></div>
+    <div class="tile k"><div class="k" data-i18n="k_k">Potassium</div><div class="v" id="v-k">—</div><div class="u">mg/kg</div><div class="meter"><i id="m-k" style="width:0"></i></div></div>
+  </div>
+
+  <div class="charts">
+    <div class="chartbox">
+      <h3 data-i18n="c1_h">Air temperature and humidity</h3>
+      <p class="sub" data-i18n="c1_s">last 20 packets · the window the JSON endpoint returns</p>
+      <div class="cv"><canvas id="ch1"></canvas></div>
+    </div>
+    <div class="chartbox">
+      <h3 data-i18n="c2_h">Soil N-P-K</h3>
+      <p class="sub" data-i18n="c2_s">latest reading per nutrient</p>
+      <div class="cv"><canvas id="ch2"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<section class="section" id="chain" style="padding-top:clamp(60px,8vw,100px)">
+  <div class="label"><b>01</b><span data-i18n="l_chain">Signal chain</span></div>
+  <h2 style="font:700 clamp(26px,3.6vw,42px)/1.1 var(--head);letter-spacing:-.03em;margin:0 0 8px" data-i18n="chain_h">Five hops, all of them mine</h2>
+  <p style="color:var(--soft);max-width:680px;margin:0" data-i18n="chain_p">No ready-made IoT platform in the middle. Each stage is a part I wrote, which is why the whole chain can be debugged from either end.</p>
+  <div class="wire">
+    <div class="hop"><em>01 · SENSOR</em><b data-i18n="w1_h">NTC thermistor</b><span data-i18n="w1_p">10 kΩ NTC in a divider on an ADC pin. Temperature from the beta equation (β = 3950, 25 °C reference) instead of a library.</span></div>
+    <div class="hop"><em>02 · NODE</em><b data-i18n="w2_h">ESP32 firmware</b><span data-i18n="w2_p">Joins Wi-Fi, builds one URL-encoded packet every 5 s, checks the HTTP status code and reports a dropped link on the serial console.</span></div>
+    <div class="hop"><em>03 · INGEST</em><b data-i18n="w3_h">PHP endpoint</b><span data-i18n="w3_p">Validates the POST fields, fills in missing nutrients with a default so a partial packet never breaks the insert, answers the node with a short acknowledgement.</span></div>
+    <div class="hop"><em>04 · STORE</em><b data-i18n="w4_h">MySQL table</b><span data-i18n="w4_p">One row per reading with an auto-increment id and timestamp: temperature, humidity, nitrogen, phosphorus, potassium.</span></div>
+    <div class="hop"><em>05 · READ</em><b data-i18n="w5_h">JSON + browser</b><span data-i18n="w5_p">A second endpoint returns the last 20 rows newest-first and reverses them, so the page can plot straight into a time axis.</span></div>
+  </div>
+</section>
+
+<section class="section" id="code" style="padding-top:0">
+  <div class="label"><b>02</b><span data-i18n="l_code">Interfaces</span></div>
+  <div class="duo" style="align-items:start">
+    <div class="panel">
+      <h3 style="margin:0 0 6px;font:600 17px var(--body)" data-i18n="i1_h">What the node sends</h3>
+      <p class="sub" style="font:500 12px var(--mono);color:var(--muted);margin:0 0 14px">POST · application/x-www-form-urlencoded</p>
+<pre class="code"><span class="c">// one packet, every 5 s</span>
+sicaklik=<span class="n">23.41</span>&amp;nem=<span class="n">58</span>&amp;n=<span class="n">34</span>&amp;p=<span class="n">19</span>&amp;k=<span class="n">148</span>
+
+<span class="c">// the node only accepts this reply</span>
+HTTP/1.1 <span class="n">200</span> OK
+<span class="s">Basarili</span></pre>
+      <ul class="ticks" style="margin-top:18px">
+        <li data-i18n="i1_1">A 404 is reported on the serial console with the file name to check, which is how the endpoint path was found when the host added a redirect.</li>
+        <li data-i18n="i1_2">Readings are converted on the node, not on the server, so the database stores engineering units and the chart needs no conversion.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3 style="margin:0 0 6px;font:600 17px var(--body)" data-i18n="i2_h">What the page reads</h3>
+      <p class="sub" style="font:500 12px var(--mono);color:var(--muted);margin:0 0 14px">GET · application/json</p>
+<pre class="code">[
+  {
+    <span class="s">"id"</span>: <span class="n">4871</span>,
+    <span class="s">"sicaklik"</span>: <span class="s">"23.41"</span>,
+    <span class="s">"nem"</span>: <span class="s">"58"</span>,
+    <span class="s">"azot"</span>: <span class="s">"34"</span>,
+    <span class="s">"fosfor"</span>: <span class="s">"19"</span>,
+    <span class="s">"potasyum"</span>: <span class="s">"148"</span>
+  }
+  <span class="c">… 19 more, oldest first</span>
+]</pre>
+      <ul class="ticks" style="margin-top:18px">
+        <li data-i18n="i2_1">The query takes the newest 20 rows and the response is reversed, so the window stays cheap no matter how long the table grows.</li>
+        <li data-i18n="i2_2">A fixed-size window also means the chart never has to decide what to drop.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note" style="margin-top:26px" data-i18n="code_note">The dashboard at the top of this page runs the same front end against a generated stream, so it can be shown without the greenhouse node powered on. In the field the endpoints sit on my own domain and the node reaches them over the greenhouse Wi-Fi.</p>
+</section>
+
+<section class="section contact" style="padding-top:0">
+  <h2 style="font-size:clamp(34px,6vw,76px)" data-i18n-html="end_h">Where this <em>went next.</em></h2>
+  <p class="intro" style="color:var(--soft);max-width:640px" data-i18n="end_p">This chain was the measurement backbone of SERAVIP, and the logging layer of AGROSPHERE — the autonomous greenhouse robot — grew out of it.</p>
+  <div class="cta">
+    <a class="btn y" href="../index.html#work"><span data-i18n="end_1">See the projects</span> <span class="arr">→</span></a>
+    <a class="btn" href="../index.html" data-i18n="end_2">Back to the portfolio</a>
+  </div>
+</section>
+
+<footer class="footer">
+  <span>© 2026 Berat Baran Balcı</span>
+  <div class="fl">
+    <a href="https://github.com/beratbalcibaran" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.2 4 18.2 4.3 18.2 4.3c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3Z"/></svg>github.com/beratbalcibaran</a>
+    <a href="https://www.linkedin.com/in/berat-balci/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 20.5h-3.6V15c0-1.4 0-3.1-1.9-3.1s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6h.04a3.8 3.8 0 0 1 3.4-1.9c3.6 0 4.3 2.4 4.3 5.5v6.3ZM5.3 7.4a2.1 2.1 0 1 1 0-4.1 2.1 2.1 0 0 1 0 4.1Zm1.8 13.1H3.6V9h3.5v11.5ZM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 1 .8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7c0-.9-.8-1.7-1.8-1.7Z"/></svg>linkedin.com/in/berat-balci</a>
+    <a href="mailto:beratbalcibaran@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6Zm-2 0-8 5-8-5h16Zm0 12H4V8l8 5 8-5v10Z"/></svg>beratbalcibaran@gmail.com</a>
+    <a href="https://beratbbb.info" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 6h-2.6a14 14 0 0 0-1.3-3.4A8 8 0 0 1 18.9 8ZM12 4.1c.7.9 1.3 2.2 1.6 3.9h-3.2c.3-1.7.9-3 1.6-3.9ZM4.3 14A8 8 0 0 1 4 12a8 8 0 0 1 .3-2h3a19 19 0 0 0 0 4h-3Zm.8 2h2.6c.3 1.3.8 2.5 1.3 3.4A8 8 0 0 1 5.1 16Zm2.6-8H5.1a8 8 0 0 1 3.9-3.4C8.5 5.5 8 6.7 7.7 8ZM12 19.9c-.7-.9-1.3-2.2-1.6-3.9h3.2c-.3 1.7-.9 3-1.6 3.9ZM14 14h-4a16 16 0 0 1 0-4h4a16 16 0 0 1 0 4Zm1 5.4c.5-.9 1-2.1 1.3-3.4h2.6a8 8 0 0 1-3.9 3.4Zm1.7-5.4a19 19 0 0 0 0-4h3a8 8 0 0 1 .3 2 8 8 0 0 1-.3 2h-3Z"/></svg>beratbbb.info</a>
+  </div>
+</footer>
+
+<script>
+window.TR = {
+  n1: 'Panel', n2: 'Sinyal zinciri', n3: 'Arayüzler', n4: 'Portföy', n5: 'Tüm projeler',
+  l_top: 'Sera sensör paneli',
+  h_top: 'Seradaki bir termistörden <span class="thin" style="color:var(--muted);font-weight:400">tarayıcıdaki grafiğe.</span>',
+  p_top: 'ESP32 toprak ve hava problarını okuyor, beş saniyede bir Wi-Fi üzerinden tek paket gönderiyor, PHP uç noktası MySQL’e yazıyor ve bu sayfa veriyi JSON olarak geri okuyor. Aşağıdaki panel, sera donanımı bağlı olmadan da çalışsın diye benzetilmiş bir akışla çalışıyor.',
+  s_on: 'AKIŞ ÇEVRİMİÇİ', s_last: 'son paket', s_ago: 'önce', s_pkt: 'paket', s_per: 'periyot', s_node: 'düğüm', s_demo: 'benzetilmiş akış',
+  k_t: 'Hava sıcaklığı', k_h: 'Nem', k_n: 'Azot', k_p: 'Fosfor', k_k: 'Potasyum',
+  c1_h: 'Hava sıcaklığı ve nem', c1_s: 'son 20 paket · JSON uç noktasının döndürdüğü pencere',
+  c2_h: 'Toprak N-P-K', c2_s: 'her besin için son ölçüm',
+  l_chain: 'Sinyal zinciri', chain_h: 'Beş durak, hepsi bana ait',
+  chain_p: 'Arada hazır bir IoT platformu yok. Her aşama kendi yazdığım bir parça; zincirin iki ucundan da hata ayıklanabilmesinin sebebi bu.',
+  w1_h: 'NTC termistör', w1_p: 'ADC pinindeki gerilim bölücüde 10 kΩ NTC. Sıcaklık hazır kütüphaneyle değil, beta denklemiyle (β = 3950, 25 °C referans) hesaplanıyor.',
+  w2_h: 'ESP32 gömülü yazılımı', w2_p: 'Wi-Fi’ye bağlanıp 5 saniyede bir URL kodlu tek paket hazırlıyor, HTTP durum kodunu kontrol ediyor ve bağlantı koptuğunda seri porta bildiriyor.',
+  w3_h: 'PHP uç noktası', w3_p: 'POST alanlarını doğruluyor, eksik besin değerlerini varsayılanla dolduruyor; böylece yarım paket kaydı bozmuyor ve düğüme kısa bir onay dönüyor.',
+  w4_h: 'MySQL tablosu', w4_p: 'Her ölçüm için otomatik artan id ve zaman damgasıyla tek satır: sıcaklık, nem, azot, fosfor, potasyum.',
+  w5_h: 'JSON + tarayıcı', w5_p: 'İkinci uç nokta son 20 satırı yeniden eskiye döndürüp ters çeviriyor; böylece sayfa doğrudan zaman eksenine çizebiliyor.',
+  l_code: 'Arayüzler',
+  i1_h: 'Düğümün gönderdiği', i2_h: 'Sayfanın okuduğu',
+  i1_1: '404 durumunda seri porta kontrol edilecek dosya adıyla birlikte bildirim düşüyor; sunucu yönlendirme eklediğinde uç nokta adresi böyle bulundu.',
+  i1_2: 'Dönüşüm sunucuda değil düğümde yapılıyor; veritabanı mühendislik birimlerini saklıyor ve grafiğin hiçbir çevrim yapması gerekmiyor.',
+  i2_1: 'Sorgu en yeni 20 satırı alıyor ve yanıt ters çevriliyor; tablo ne kadar büyürse büyüsün pencere hafif kalıyor.',
+  i2_2: 'Sabit boyutlu pencere aynı zamanda grafiğin neyi atacağına karar vermesi gerekmediği anlamına geliyor.',
+  code_note: 'Sayfanın üstündeki panel, aynı arayüzü üretilmiş bir akışla çalıştırıyor; böylece sera düğümü açık olmadan da gösterilebiliyor. Sahada uç noktalar kendi alan adımda duruyor ve düğüm onlara sera Wi-Fi’si üzerinden ulaşıyor.',
+  end_h: 'Bunun <em>devamı.</em>',
+  end_p: 'Bu zincir SERAVIP’in ölçüm altyapısıydı; otonom sera robotu AGROSPHERE’in kayıt katmanı da buradan büyüdü.',
+  noch: 'Grafik kütüphanesi yüklenemedi',
+  end_1: 'Projelere bak', end_2: 'Portföye dön',
+};
+</script>
+<script src="../assets/site.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<!-- local copy, used only if the CDN is unreachable -->
+<script>window.Chart || document.write('<script src="../assets/vendor/chart.umd.js"><\/script>');</script>
+<script src="panel.js"></script>
+</body>
+</html>

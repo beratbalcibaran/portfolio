@@ -1,0 +1,60 @@
+/* SERAVIP dashboard demo — widgets only; everything else comes from assets/site.css */
+
+.demo-wrap { max-width: 1280px; margin: 0 auto; padding: 120px var(--pad) 40px; }
+
+.strip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 20px;
+  font: 500 13px var(--mono); color: var(--muted); }
+.strip .on { display: inline-flex; align-items: center; gap: 9px; color: var(--green); }
+.strip .on i { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px var(--green);
+  animation: pulse 1.8s ease-in-out infinite; }
+.strip span b { color: var(--text); font-weight: 500; }
+@keyframes pulse { 0%, 100% { opacity: 1 } 50% { opacity: .25 } }
+
+.tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin: 14px 0; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px 20px; }
+.tile .k { font: 500 12px var(--mono); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+.tile .v { font: 700 clamp(26px, 3vw, 38px)/1.1 var(--head); letter-spacing: -.02em; margin: 8px 0 2px;
+  font-variant-numeric: tabular-nums; }
+.tile .u { font: 500 13px var(--mono); color: var(--muted); }
+.tile .meter { height: 6px; border-radius: 4px; background: #23272e; margin-top: 14px; overflow: hidden; }
+.tile .meter i { display: block; height: 100%; border-radius: 4px; transition: width .5s ease; }
+.tile.t .v { color: var(--yellow); } .tile.t .meter i { background: var(--yellow); }
+.tile.h .v { color: var(--cyan); }   .tile.h .meter i { background: var(--cyan); }
+.tile.n .v, .tile.p .v, .tile.k .v { color: var(--green); }
+.tile.n .meter i, .tile.p .meter i, .tile.k .meter i { background: var(--green); }
+
+.charts { display: grid; grid-template-columns: 1.55fr 1fr; gap: 14px; }
+.chartbox { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px 22px 22px; }
+.chartbox h3 { font: 600 15px var(--body); margin: 0 0 4px; }
+.chartbox .sub { font: 500 12px var(--mono); color: var(--muted); margin: 0 0 16px; }
+.chartbox .cv { position: relative; height: 290px; }
+
+.wire { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 14px; }
+.hop { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px 16px 18px; position: relative; }
+.hop em { display: block; font: 500 11px var(--mono); color: var(--yellow); font-style: normal; letter-spacing: .1em; margin-bottom: 8px; }
+.hop b { display: block; font: 600 14px var(--body); margin-bottom: 5px; }
+.hop span { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.hop::after { content: '→'; position: absolute; right: -12px; top: 50%; transform: translateY(-50%);
+  color: var(--line2); font-size: 15px; z-index: 1; }
+.wire .hop:last-child::after { content: none; }
+
+pre.code { margin: 0; background: var(--bg2); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px;
+  overflow-x: auto; font: 13px/1.65 var(--mono); color: var(--soft); }
+pre.code .c { color: var(--muted); }
+pre.code .s { color: var(--green); }
+pre.code .n { color: var(--yellow); }
+
+.note { font-size: 14px; color: var(--muted); border-left: 2px solid var(--line2); padding-left: 16px; margin: 0; }
+
+@media (max-width: 1000px) {
+  .tiles { grid-template-columns: repeat(2, 1fr); }
+  .charts { grid-template-columns: 1fr; }
+  .wire { grid-template-columns: 1fr; }
+  .hop::after { content: '↓'; right: 50%; top: auto; bottom: -13px; transform: translateX(50%); }
+}
+@media (max-width: 560px) {
+  .tile { padding: 14px 16px 16px; }
+  .tile .v { font-size: 26px; }
+  .chartbox .cv { height: 230px; }
+}

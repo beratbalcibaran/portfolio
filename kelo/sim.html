@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KELO Navigation Simulator · Berat Baran Balcı</title>
+<meta name="description" content="Interactive browser simulator of the KELO Robile ROS 2 navigation stack: mapping, AMCL localization, Nav2-style planning, collision monitor, people-aware waiting and fault recovery.">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sim.css">
+</head>
+<body>
+<header class="top">
+  <a class="back" href="index.html">← <span data-i18n="back">Project</span></a>
+  <div class="title">
+    <strong>KELO</strong> <span class="muted" data-i18n="subtitle">navigation stack · browser simulator</span>
+  </div>
+  <div class="top-right">
+    <button id="helpBtn" class="ghost" data-i18n="help">How to use</button>
+    <button id="langBtn" class="ghost lang">TR</button>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="panel">
+    <section class="status-box">
+      <div id="stateLine" class="state">State: Stopped</div>
+      <div id="robotLine" class="robot">Robot: -</div>
+      <div id="reasonLine" class="reason"></div>
+      <div class="health-row"><span id="healthLine" class="health">Health: -</span></div>
+    </section>
+
+    <section>
+      <h3 data-i18n="h_mapping">Mapping</h3>
+      <div class="btns">
+        <button id="bStartMap" data-i18n="startMap">Start Mapping</button>
+        <button id="bExplore" data-i18n="explore">Auto-explore</button>
+        <button id="bSaveMap" data-i18n="saveMap">Save Map</button>
+        <button id="bStopMap" data-i18n="stopMap">Stop Mapping</button>
+      </div>
+    </section>
+
+    <section>
+      <h3 data-i18n="h_nav">Navigation</h3>
+      <div class="btns">
+        <button id="bStartNav" data-i18n="startNav">Start Navigation</button>
+        <button id="bSample" class="secondary" data-i18n="sample">Use sample map</button>
+        <button id="bInitOrigin" data-i18n="initOrigin">Set Initial Pose (0, 0, 0)</button>
+        <button id="bLocalize" data-i18n="localize">Localize</button>
+        <button id="bCancel" data-i18n="cancel">Cancel Goal</button>
+        <button id="bStopNav" data-i18n="stopNav">Stop Navigation</button>
+      </div>
+    </section>
+
+    <section>
+      <h3 data-i18n="h_route">Route</h3>
+      <div class="btns">
+        <button id="bRunRoute" data-i18n="runRoute">Run route (loop)</button>
+        <button id="bClearRoute" class="secondary" data-i18n="clearRoute">Clear stops</button>
+      </div>
+      <p class="hint" data-i18n="routeHint">Pick “Add stop” above the map and click to place stops.</p>
+    </section>
+
+    <section>
+      <h3 data-i18n="h_world">World &amp; faults</h3>
+      <label class="row"><span data-i18n="person">Simulated person</span>
+        <select id="personMode">
+          <option value="off">off</option>
+          <option value="stand" selected>stand</option>
+          <option value="cross">cross</option>
+        </select>
+      </label>
+      <div class="btns">
+        <button id="fLidar" class="warn" data-i18n="fLidar">Cut LiDAR (6 s)</button>
+        <button id="fNode" class="warn" data-i18n="fNode">Kill controller_server</button>
+        <button id="fKidnap" class="warn" data-i18n="fKidnap">Kidnap robot</button>
+        <button id="bClearObs" class="secondary" data-i18n="clearObs">Remove my obstacles</button>
+      </div>
+    </section>
+
+    <section>
+      <h3 data-i18n="h_sim">Simulation</h3>
+      <label class="row"><span data-i18n="speed">Speed</span>
+        <select id="speed">
+          <option value="1">1×</option>
+          <option value="2" selected>2×</option>
+          <option value="4">4×</option>
+          <option value="8">8×</option>
+        </select>
+      </label>
+      <div class="layers" id="layers"></div>
+    </section>
+  </aside>
+
+  <section class="stage">
+    <div class="toolbar">
+      <div class="tools" id="tools">
+        <button data-tool="select" class="tool" data-i18n="tSelect">Select</button>
+        <button data-tool="goal" class="tool active" data-i18n="tGoal">2D Goal Pose</button>
+        <button data-tool="pose" class="tool" data-i18n="tPose">2D Pose Estimate</button>
+        <button data-tool="obstacle" class="tool" data-i18n="tObs">Add obstacle</button>
+        <button data-tool="cylinder" class="tool" data-i18n="tCyl">Add cylinder</button>
+        <button data-tool="stop" class="tool" data-i18n="tStop">Add stop</button>
+      </div>
+      <div class="viewsw">
+        <button data-view="3d" class="tool active" data-i18n="v3d">3D world</button>
+        <button data-view="2d" class="tool" data-i18n="v2d">2D map</button>
+        <span id="coords" class="coords">map: –</span>
+      </div>
+    </div>
+    <div class="canvas-wrap" id="wrap">
+      <div id="view3d" class="view3d"></div>
+      <div class="gz-cam-box"><div class="gz-title">camera · /camera/color</div><div id="gzCam" class="gz-cam"></div></div>
+      <div class="gz-side">
+        <div class="gz-title">Entity Tree</div>
+        <div id="gzTree" class="gz-tree"></div>
+        <div class="gz-title">Component Inspector</div>
+        <div id="gzInsp" class="gz-insp"></div>
+      </div>
+      <div class="gz-viewbtns"><button id="gzHome" title="Reset view">⌂</button><button id="gzFollow" title="Follow robot">◎</button></div>
+      <div class="gz-bottom">
+        <button id="gzPlay" title="Pause">❚❚</button><button id="gzStep" title="Step 0.1 s">⏭</button>
+        <span><i>Sim time</i> <b id="gzTime">00:00:00.000</b></span>
+        <span><i>RTF</i> <b id="gzRtf">–</b></span>
+        <span class="gz-hide-sm"><i>Iterations</i> <b id="gzIter">0</b></span>
+      </div>
+      <div class="rviz-label">RViz · map</div>
+      <canvas id="view"></canvas>
+      <div id="overlay" class="overlay">
+        <div class="overlay-card">
+          <h2 data-i18n="ovTitle">KELO navigation, in your browser</h2>
+          <p data-i18n="ovText">A JavaScript model of the ROS 2 stack I built for the KELO Robile robot at the University of Ferrara. Same room, same robot footprint, same speed limits, same status messages.</p>
+          <div class="ov-btns">
+            <button id="ovQuick" class="primary" data-i18n="ovQuick">Quick start: sample map → navigate</button>
+            <button id="ovMap" data-i18n="ovMap">Build the map myself</button>
+          </div>
+        </div>
+      </div>
+      <div class="dpad" id="dpad">
+        <button data-k="q" title="strafe left">⇠</button><button data-k="w" title="forward">▲</button><button data-k="e" title="strafe right">⇢</button>
+        <button data-k="a" title="turn left">↺</button><button data-k="s" title="back">▼</button><button data-k="d" title="turn right">↻</button>
+      </div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <pre id="log" class="log"></pre>
+  </section>
+</main>
+
+<div id="help" class="modal" hidden>
+  <div class="modal-card">
+    <button class="close" id="helpClose">×</button>
+    <div id="helpBody"></div>
+  </div>
+</div>
+
+<script src="sim.js"></script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<script type="module" src="sim3d.js"></script>
+</body>
+</html>
